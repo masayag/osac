@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 import {
-  Card,
-  CardBody,
   DescriptionList,
   DescriptionListDescription,
   DescriptionListGroup,
@@ -118,6 +116,7 @@ const VMCatalogItemDetailContent = ({ item }: VMCatalogItemDetailContentProps) =
               {item.published ? t('Live') : t('Unpublished')}
             </Label>
           </DetailRow>
+          {item.pricing ? <CatalogItemPrice pricing={item.pricing} /> : null}
           <DetailRow label={t('Provisioning template')}>{templateName || t('Not set')}</DetailRow>
           <DetailRow label={t('Visibility')}>{visibilityValue}</DetailRow>
           {project ? <DetailRow label={t('Project')}>{project}</DetailRow> : null}
@@ -182,15 +181,6 @@ const VMCatalogItemDetailContent = ({ item }: VMCatalogItemDetailContentProps) =
           </DetailRow>
         </DetailSection>
       </GridItem>
-      {item.pricing ? (
-        <GridItem md={12}>
-          <Card component="section" isFullHeight>
-            <CardBody>
-              <CatalogItemPrice pricing={item.pricing} />
-            </CardBody>
-          </Card>
-        </GridItem>
-      ) : null}
     </Grid>
   );
 };

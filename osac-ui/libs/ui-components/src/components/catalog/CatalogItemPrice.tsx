@@ -1,11 +1,17 @@
-import { Content, Flex, FlexItem, Label, Stack, StackItem } from '@patternfly/react-core';
+import {
+  DescriptionListDescription,
+  DescriptionListGroup,
+  DescriptionListTerm,
+  Flex,
+  FlexItem,
+  Label,
+} from '@patternfly/react-core';
 
 import type { CatalogItemPricing } from '@osac/types';
 import { CatalogPricingStatus } from '@osac/types';
 
 import { useTranslation } from '../../hooks/useTranslation';
 import { deriveRateAmounts, formatDerivedCurrencyAmount } from '../Billing/derivedRateAmounts';
-import { Timestamp } from '../Primitives/Timestamp';
 
 const DECIMAL_AMOUNT_PATTERN = /^([+-]?)(\d+)(?:\.(\d+))?$/;
 
@@ -50,84 +56,49 @@ const CatalogItemPrice = ({ pricing }: CatalogItemPriceProps) => {
     return null;
   }
 
-  const isCurrent = pricing.status === CatalogPricingStatus.CURRENT;
   const isStale = pricing.status === CatalogPricingStatus.STALE;
   const isUnavailable = pricing.status === CatalogPricingStatus.UNAVAILABLE;
   const currencyCode = pricing.currencyCode ?? '';
   const summedRate =
     !isUnavailable &&
-    (isCurrent || isStale) &&
+    (pricing.status === CatalogPricingStatus.CURRENT || isStale) &&
     pricing.components.every((component) => component.unit === 'second')
       ? sumPerSecondAmounts(pricing.components.map((component) => component.amount))
       : undefined;
   const derivedRate = summedRate === undefined ? undefined : deriveRateAmounts(summedRate);
-  const hasDerivedRate = derivedRate !== undefined;
 
   return (
-    <Stack hasGutter>
-      <StackItem>
-        <Flex flexWrap={{ default: 'wrap' }} gap={{ default: 'gapXs' }}>
-          <FlexItem>
-            <Label>{t('Rate')}</Label>
-          </FlexItem>
-          {isStale ? (
+    <DescriptionListGroup>
+      <DescriptionListTerm>{t('Rate')}</DescriptionListTerm>
+      <DescriptionListDescription>
+        {!derivedRate ? (
+          t('Rate unavailable')
+        ) : (
+          <Flex flexWrap={{ default: 'wrap' }} gap={{ default: 'gapXs' }}>
             <FlexItem>
-              <Label color="orange">{t('Stale price')}</Label>
+              {t('{{hourly}}/hr · {{monthly}}/mo per instance', {
+                hourly: formatDerivedCurrencyAmount(derivedRate.hourly, currencyCode),
+                monthly: formatDerivedCurrencyAmount(derivedRate.monthly, currencyCode),
+              })}
             </FlexItem>
-          ) : null}
-          {pricing.priceMayVary ? (
-            <FlexItem>
-              <Label color="orange">{t('Price may vary')}</Label>
-            </FlexItem>
-          ) : null}
-        </Flex>
-      </StackItem>
-      <StackItem>
-        <Content component="small" className="pf-v6-u-color-text-subtle">
-          {t('Provider-configured service rate')}
-        </Content>
-      </StackItem>
-      {!derivedRate ? (
-        <StackItem>
-          <Content component="p">{t('Price unavailable')}</Content>
-        </StackItem>
-      ) : (
-        <StackItem>
-          <Content component="p" className="pf-v6-u-text-break-word">
-            {t('{{hourly}}/hr · {{monthly}}/mo per instance', {
-              hourly: formatDerivedCurrencyAmount(derivedRate.hourly, currencyCode),
-              monthly: formatDerivedCurrencyAmount(derivedRate.monthly, currencyCode),
-            })}
-          </Content>
-        </StackItem>
-      )}
-      {hasDerivedRate ? (
-        <StackItem>
-          <Content component="small" className="pf-v6-u-color-text-subtle">
-            {t('OSAC-derived, 730-hour month')}
-          </Content>
-        </StackItem>
-      ) : null}
-      {isCurrent && hasDerivedRate ? (
-        <StackItem>
-          <Content component="small" className="pf-v6-u-color-text-subtle">
-            {t('From provider')}
-            {pricing.asOf ? (
-              <>
-                {' · '}
-                <Timestamp value={pricing.asOf} format="Date" />
-              </>
+            {isStale ? (
+              <FlexItem>
+                <Label color="orange" isCompact>
+                  {t('Stale price')}
+                </Label>
+              </FlexItem>
             ) : null}
-          </Content>
-        </StackItem>
-      ) : isStale ? (
-        <StackItem>
-          <Content component="small" className="pf-v6-u-color-text-subtle">
-            {t('Previously confirmed by provider')}
-          </Content>
-        </StackItem>
-      ) : null}
-    </Stack>
+            {pricing.priceMayVary ? (
+              <FlexItem>
+                <Label color="orange" isCompact>
+                  {t('Price may vary')}
+                </Label>
+              </FlexItem>
+            ) : null}
+          </Flex>
+        )}
+      </DescriptionListDescription>
+    </DescriptionListGroup>
   );
 };
 

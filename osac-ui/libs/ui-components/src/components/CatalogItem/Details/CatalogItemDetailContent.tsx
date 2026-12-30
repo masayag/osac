@@ -71,6 +71,7 @@ export const CatalogItemDetailContent = ({
                           </Label>
                         </DescriptionListDescription>
                       </DescriptionListGroup>
+                      {pricing ? <CatalogItemPrice pricing={pricing} /> : null}
                     </DescriptionList>
                   </StackItem>
                 </Stack>
@@ -117,15 +118,6 @@ export const CatalogItemDetailContent = ({
           <CardBody>{configuration}</CardBody>
         </Card>
       </GridItem>
-      {pricing ? (
-        <GridItem md={12}>
-          <Card component="section" isFullHeight>
-            <CardBody>
-              <CatalogItemPrice pricing={pricing} />
-            </CardBody>
-          </Card>
-        </GridItem>
-      ) : null}
     </Grid>
   );
 };

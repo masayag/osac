@@ -53,7 +53,7 @@ describe('CatalogItemCard pricing', () => {
     );
 
     expect(screen.getByText('Rate')).toBeInTheDocument();
-    expect(screen.getByText('$4.25/hr · $3,102.50/mo per instance')).toBeInTheDocument();
+    expect(screen.getByText('$4.25/hr · $3,103/mo per instance')).toBeInTheDocument();
     expect(screen.queryByText('private-rate-component-id')).not.toBeInTheDocument();
   });
 
@@ -74,7 +74,7 @@ describe('CatalogItemCard pricing', () => {
     );
 
     expect(screen.queryByText('Rate')).not.toBeInTheDocument();
-    expect(screen.queryByText('Price unavailable')).not.toBeInTheDocument();
+    expect(screen.queryByText('Rate unavailable')).not.toBeInTheDocument();
   });
 
   it('shows pricing for a cluster catalog card', () => {
@@ -106,7 +106,7 @@ describe('CatalogItemCard pricing', () => {
       />,
     );
 
-    expect(screen.getByText('$3.60/hr · $2,628.00/mo per instance')).toBeInTheDocument();
+    expect(screen.getByText('$3.60/hr · $2,628/mo per instance')).toBeInTheDocument();
     expect(screen.queryByText('private-cluster-rate-component-id')).not.toBeInTheDocument();
   });
 });

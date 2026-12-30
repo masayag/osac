@@ -3,6 +3,7 @@ import {
   CardBody,
   CardHeader,
   CardTitle,
+  DescriptionList,
   Divider,
   Flex,
   FlexItem,
@@ -109,7 +110,9 @@ const CatalogItemCard = ({ item, selection, resourceLookups }: CatalogItemCardPr
           </StackItem>
           {pricing ? (
             <StackItem>
-              <CatalogItemPrice pricing={pricing} />
+              <DescriptionList isCompact>
+                <CatalogItemPrice pricing={pricing} />
+              </DescriptionList>
             </StackItem>
           ) : null}
         </Stack>

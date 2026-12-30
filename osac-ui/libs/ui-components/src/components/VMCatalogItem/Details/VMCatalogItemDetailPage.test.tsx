@@ -52,7 +52,7 @@ describe('VMCatalogItemDetailPage', () => {
     expect(screen.getByRole('heading', { name: 'Configuration' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Access & Initial run' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Storage' })).toBeInTheDocument();
-    expect(screen.getByText('$4.25/hr · $3,102.50/mo per instance')).toBeInTheDocument();
+    expect(screen.getByText('$4.25/hr · $3,103/mo per instance')).toBeInTheDocument();
     expect(screen.queryByText('vm-rate-component-id')).not.toBeInTheDocument();
   });
 });

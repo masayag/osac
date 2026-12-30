@@ -2,6 +2,9 @@ const RATE_DECIMAL_PATTERN = /^([+-]?)(\d+)(?:\.(\d+))?$/;
 
 const DISPLAY_LOCALE = 'en-US';
 
+const HOURLY_DECIMALS = 2;
+const MONTHLY_DECIMALS = 0;
+
 interface Rational {
   numerator: bigint;
   denominator: bigint;
@@ -26,20 +29,23 @@ const parseRate = (amount: string): Rational | undefined => {
   };
 };
 
-const roundToCents = ({ numerator, denominator }: Rational): string => {
+const roundToScale = ({ numerator, denominator }: Rational, decimals: number): string => {
   const negative = numerator < 0n;
   const absolute = negative ? -numerator : numerator;
-  const scaled = absolute * 100n;
-  let cents = scaled / denominator;
+  const scale = 10n ** BigInt(decimals);
+  const scaled = absolute * scale;
+  let units = scaled / denominator;
   if ((scaled % denominator) * 2n >= denominator) {
-    cents += 1n;
+    units += 1n;
   }
-  if (cents === 0n) {
-    return '0.00';
+  if (units === 0n) {
+    return decimals === 0 ? '0' : '0.00';
   }
 
   const sign = negative ? '-' : '';
-  return `${sign}${cents / 100n}.${(cents % 100n).toString().padStart(2, '0')}`;
+  const whole = units / scale;
+  const fraction = decimals === 0 ? '' : `.${(units % scale).toString().padStart(decimals, '0')}`;
+  return `${sign}${whole}${fraction}`;
 };
 
 export const deriveRateAmounts = (amount: string): DerivedRateAmounts | undefined => {
@@ -50,32 +56,38 @@ export const deriveRateAmounts = (amount: string): DerivedRateAmounts | undefine
 
   const hourly = { numerator: parsed.numerator * 3600n, denominator: parsed.denominator };
   const monthly = { numerator: hourly.numerator * 730n, denominator: parsed.denominator };
-  return { hourly: roundToCents(hourly), monthly: roundToCents(monthly) };
+  return {
+    hourly: roundToScale(hourly, HOURLY_DECIMALS),
+    monthly: roundToScale(monthly, MONTHLY_DECIMALS),
+  };
 };
+
+const CURRENCY_AMOUNT_PATTERN = /^([+-]?\d+)(?:\.(\d{1,2}))?$/;
 
 export const formatDerivedCurrencyAmount = (amount: string, currencyCode: string): string => {
   const fallback = currencyCode.trim() === '' ? amount : `${amount} ${currencyCode}`;
-  const decimal = /^([+-]?\d+)\.(\d{2})$/.exec(amount);
-  if (!decimal) {
+  const match = CURRENCY_AMOUNT_PATTERN.exec(amount);
+  if (!match) {
     return fallback;
   }
 
-  const [, whole, fraction] = decimal;
+  const [, whole, fraction = ''] = match;
   try {
     const formatter = new Intl.NumberFormat(DISPLAY_LOCALE, {
       style: 'currency',
       currency: currencyCode,
       currencyDisplay: 'symbol',
-      minimumFractionDigits: 2,
+      minimumFractionDigits: fraction.length,
       maximumFractionDigits: 2,
     });
     const localizedFraction = new Intl.NumberFormat(DISPLAY_LOCALE, {
       useGrouping: false,
       minimumIntegerDigits: 2,
       maximumFractionDigits: 0,
-    }).format(BigInt(fraction));
+    }).format(BigInt(fraction === '' ? '0' : fraction));
+    const wholeValue = whole === '-0' ? -0 : BigInt(whole);
     return formatter
-      .formatToParts(BigInt(whole))
+      .formatToParts(wholeValue)
       .map((part) => (part.type === 'fraction' ? localizedFraction : part.value))
       .join('');
   } catch (error) {

@@ -51,7 +51,7 @@ describe('ClusterCatalogItemDetailPage', () => {
     expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
     expect(screen.getByText('Configuration')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Storage' })).not.toBeInTheDocument();
-    expect(screen.getByText('$4.25/hr · $3,102.50/mo per instance')).toBeInTheDocument();
+    expect(screen.getByText('$4.25/hr · $3,103/mo per instance')).toBeInTheDocument();
     expect(screen.queryByText('cluster-rate-component-id')).not.toBeInTheDocument();
   });
 

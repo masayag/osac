@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react';
 import { create } from '@bufbuild/protobuf';
+import { DescriptionList } from '@patternfly/react-core';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -11,6 +13,10 @@ import {
 
 import CatalogItemPrice from './CatalogItemPrice';
 import { renderWithProviders } from '../../test-utils/TestProviders';
+
+const DescriptionListHarness = ({ children }: { children: ReactNode }) => (
+  <DescriptionList isCompact>{children}</DescriptionList>
+);
 
 const makePricing = (
   status: CatalogPricingStatus,
@@ -66,16 +72,21 @@ describe('CatalogItemPrice', () => {
       priceMayVary: true,
     });
 
-    const { container } = renderWithProviders(<CatalogItemPrice pricing={pricing} />);
+    const { container } = renderWithProviders(
+      <DescriptionListHarness>
+        <CatalogItemPrice pricing={pricing} />
+      </DescriptionListHarness>,
+    );
 
-    expect(screen.getByText('$5.25/hr · $3,832.50/mo per instance')).toBeInTheDocument();
+    expect(screen.getByText('Rate')).toBeInTheDocument();
+    expect(screen.getByText('$5.25/hr · $3,833/mo per instance')).toBeInTheDocument();
     expect(container).not.toHaveTextContent('Compute');
     expect(container).not.toHaveTextContent('Storage');
     expect(container).not.toHaveTextContent('0.0011805555555555556');
     expect(container).not.toHaveTextContent('0.0002777777777777778');
-    expect(screen.getByText(/From provider/)).toHaveTextContent('From provider · Dec 23, 2026');
-    expect(screen.getByText('OSAC-derived, 730-hour month')).toBeInTheDocument();
-    expect(screen.getByText('Provider-configured service rate')).toBeInTheDocument();
+    expect(screen.queryByText(/From provider/)).not.toBeInTheDocument();
+    expect(screen.queryByText('OSAC-derived, 730-hour month')).not.toBeInTheDocument();
+    expect(screen.queryByText('Provider-configured service rate')).not.toBeInTheDocument();
     expect(screen.getByText('Price may vary')).toBeInTheDocument();
     expect(container).not.toHaveTextContent('private-rate-component-id');
     expect(container).not.toHaveTextContent('private-disk-component-id');
@@ -89,25 +100,37 @@ describe('CatalogItemPrice', () => {
         makeComponent('-10000000000000000'),
       ],
     });
-    renderWithProviders(<CatalogItemPrice pricing={pricing} />);
+    renderWithProviders(
+      <DescriptionListHarness>
+        <CatalogItemPrice pricing={pricing} />
+      </DescriptionListHarness>,
+    );
 
-    expect(screen.getByText('$0.01/hr · $7.30/mo per instance')).toBeInTheDocument();
+    expect(screen.getByText('$0.01/hr · $7/mo per instance')).toBeInTheDocument();
   });
 
   it('shows retained rates with a stale indicator but does not present them as current', () => {
-    renderWithProviders(<CatalogItemPrice pricing={makePricing(CatalogPricingStatus.STALE)} />);
+    renderWithProviders(
+      <DescriptionListHarness>
+        <CatalogItemPrice pricing={makePricing(CatalogPricingStatus.STALE)} />
+      </DescriptionListHarness>,
+    );
 
     expect(screen.getByText('Stale price')).toBeInTheDocument();
-    expect(screen.getByText('$4.25/hr · $3,102.50/mo per instance')).toBeInTheDocument();
-    expect(screen.getByText('Previously confirmed by provider')).toBeInTheDocument();
+    expect(screen.getByText('$4.25/hr · $3,103/mo per instance')).toBeInTheDocument();
+    expect(screen.queryByText(/Previously confirmed by provider/)).not.toBeInTheDocument();
     expect(screen.queryByText(/From provider ·/)).not.toBeInTheDocument();
   });
 
   it('shows unavailable without rendering component amounts', () => {
     const pricing = makePricing(CatalogPricingStatus.UNAVAILABLE);
-    renderWithProviders(<CatalogItemPrice pricing={pricing} />);
+    renderWithProviders(
+      <DescriptionListHarness>
+        <CatalogItemPrice pricing={pricing} />
+      </DescriptionListHarness>,
+    );
 
-    expect(screen.getByText('Price unavailable')).toBeInTheDocument();
+    expect(screen.getByText('Rate unavailable')).toBeInTheDocument();
     expect(screen.queryByText(/Compute ·/)).not.toBeInTheDocument();
     expect(screen.queryByText(/0\.001180555/)).not.toBeInTheDocument();
     expect(screen.queryByText('$4.25/hr')).not.toBeInTheDocument();
@@ -126,9 +149,13 @@ describe('CatalogItemPrice', () => {
         }),
       ],
     });
-    renderWithProviders(<CatalogItemPrice pricing={pricing} />);
+    renderWithProviders(
+      <DescriptionListHarness>
+        <CatalogItemPrice pricing={pricing} />
+      </DescriptionListHarness>,
+    );
 
-    expect(screen.getByText('$0.00/hr · $0.00/mo per instance')).toBeInTheDocument();
+    expect(screen.getByText('$0.00/hr · $0/mo per instance')).toBeInTheDocument();
   });
 
   it.each([
@@ -140,16 +167,24 @@ describe('CatalogItemPrice', () => {
     { description: 'an empty component list', components: [] },
   ])('shows no partial amount when there is $description', ({ components }) => {
     const pricing = makePricing(CatalogPricingStatus.CURRENT, { components });
-    const { container } = renderWithProviders(<CatalogItemPrice pricing={pricing} />);
+    const { container } = renderWithProviders(
+      <DescriptionListHarness>
+        <CatalogItemPrice pricing={pricing} />
+      </DescriptionListHarness>,
+    );
 
-    expect(screen.getByText('Price unavailable')).toBeInTheDocument();
-    expect(container).not.toHaveTextContent(/\$\d+\.\d{2}\/(hr|mo)/);
+    expect(screen.getByText('Rate unavailable')).toBeInTheDocument();
+    expect(container).not.toHaveTextContent(/\$\d[\d,]*(\.\d+)?\/(hr|mo)/);
     expect(container).not.toHaveTextContent('From provider');
   });
 
   it('renders nothing when pricing is absent', () => {
-    const { container } = renderWithProviders(<CatalogItemPrice />);
+    renderWithProviders(
+      <DescriptionListHarness>
+        <CatalogItemPrice />
+      </DescriptionListHarness>,
+    );
 
-    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByText('Rate')).not.toBeInTheDocument();
   });
 });
