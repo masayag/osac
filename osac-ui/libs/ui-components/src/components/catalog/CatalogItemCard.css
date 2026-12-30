@@ -1,3 +1,7 @@
 .catalog-item-card-header {
   --pf-v6-c-card__actions--MarginBlockStart: 0;
 }
+
+.catalog-item-card-rate-section {
+  margin-block-start: var(--pf-t--global--spacer--md);
+}
