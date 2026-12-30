@@ -111,6 +111,7 @@ const CatalogItemCard = ({ item, selection, resourceLookups }: CatalogItemCardPr
           </StackItem>
           {pricing ? (
             <StackItem>
+              <Divider />
               <DescriptionList isCompact>
                 <CatalogItemPrice pricing={pricing} />
               </DescriptionList>
