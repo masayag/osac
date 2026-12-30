@@ -5,7 +5,7 @@ const DISPLAY_LOCALE = 'en-US';
 const HOURLY_DECIMALS = 2;
 const MONTHLY_DECIMALS = 0;
 
-interface Rational {
+export interface Rational {
   numerator: bigint;
   denominator: bigint;
 }
@@ -15,7 +15,7 @@ interface DerivedRateAmounts {
   monthly: string;
 }
 
-const parseRate = (amount: string): Rational | undefined => {
+export const parseRate = (amount: string): Rational | undefined => {
   const match = RATE_DECIMAL_PATTERN.exec(amount);
   if (!match) {
     return undefined;

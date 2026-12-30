@@ -11,32 +11,35 @@ import type { CatalogItemPricing } from '@osac/types';
 import { CatalogPricingStatus } from '@osac/types';
 
 import { useTranslation } from '../../hooks/useTranslation';
-import { deriveRateAmounts, formatDerivedCurrencyAmount } from '../Billing/derivedRateAmounts';
-
-const DECIMAL_AMOUNT_PATTERN = /^([+-]?)(\d+)(?:\.(\d+))?$/;
+import {
+  type Rational,
+  deriveRateAmounts,
+  formatDerivedCurrencyAmount,
+  parseRate,
+} from '../Billing/derivedRateAmounts';
 
 const sumPerSecondAmounts = (amounts: readonly string[]): string | undefined => {
   if (amounts.length === 0) {
     return undefined;
   }
 
-  const parsedAmounts: { sign: string; integer: string; fraction: string }[] = [];
+  const parsedAmounts: Rational[] = [];
   let scale = 0;
   for (const amount of amounts) {
-    const match = DECIMAL_AMOUNT_PATTERN.exec(amount);
-    if (!match) {
+    const parsed = parseRate(amount);
+    if (!parsed) {
       return undefined;
     }
 
-    const [, sign, integer, fraction = ''] = match;
-    parsedAmounts.push({ sign, integer, fraction });
-    scale = Math.max(scale, fraction.length);
+    parsedAmounts.push(parsed);
+    scale = Math.max(scale, parsed.denominator.toString().length - 1);
   }
 
-  const total = parsedAmounts.reduce((sum, { sign, integer, fraction }) => {
-    const value = BigInt(`${integer}${fraction.padEnd(scale, '0')}`);
-    return sum + (sign === '-' ? -value : value);
-  }, 0n);
+  const common = 10n ** BigInt(scale);
+  const total = parsedAmounts.reduce(
+    (sum, { numerator, denominator }) => sum + numerator * (common / denominator),
+    0n,
+  );
   const negative = total < 0n;
   const digits = (negative ? -total : total).toString().padStart(scale + 1, '0');
   const integer = scale === 0 ? digits : digits.slice(0, -scale);
