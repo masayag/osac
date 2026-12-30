@@ -19,6 +19,7 @@ import { useTranslation } from '../../../hooks/useTranslation.ts';
 import {
   type CatalogItem,
   GLOBAL_TENANT_VALUE,
+  catalogItemPricing,
   catalogItemTypeBadgeLabel,
 } from '../../catalog/catalogItemDisplay.ts';
 import CatalogItemPrice from '../../catalog/CatalogItemPrice';
@@ -36,11 +37,7 @@ export const CatalogItemDetailContent = ({
 
   const tenant = item.metadata?.tenant?.trim();
   const configurationTitleId = 'catalog-item-configuration-card-title';
-  const pricing =
-    item.$typeName === 'osac.public.v1.ClusterCatalogItem' ||
-    item.$typeName === 'osac.public.v1.ComputeInstanceCatalogItem'
-      ? item.pricing
-      : undefined;
+  const pricing = catalogItemPricing(item);
 
   return (
     <Grid hasGutter>

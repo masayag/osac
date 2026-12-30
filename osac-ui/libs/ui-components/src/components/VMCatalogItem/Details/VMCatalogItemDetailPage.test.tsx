@@ -3,14 +3,10 @@ import { create } from '@bufbuild/protobuf';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import {
-  CatalogItemPricingSchema,
-  CatalogPriceComponentSchema,
-  CatalogPricingStatus,
-  ComputeInstanceCatalogItemSchema,
-} from '@osac/types';
+import { CatalogPricingStatus, ComputeInstanceCatalogItemSchema } from '@osac/types';
 
 import VMCatalogItemDetailPage from './VMCatalogItemDetailPage';
+import { makeComponent, makePricing } from '../../../test-utils/catalogItemPricingFixture';
 import { renderWithProviders } from '../../../test-utils/TestProviders';
 
 describe('VMCatalogItemDetailPage', () => {
@@ -19,19 +15,8 @@ describe('VMCatalogItemDetailPage', () => {
       id: 'catalog-vm',
       metadata: { name: 'catalog-vm', tenant: 'test-tenant' },
       fields: {},
-      pricing: create(CatalogItemPricingSchema, {
-        status: CatalogPricingStatus.CURRENT,
-        currencyCode: 'USD',
-        components: [
-          create(CatalogPriceComponentSchema, {
-            id: 'vm-rate-component-id',
-            attribute: 'compute',
-            amount: '0.0011805555555555556',
-            unit: 'second',
-            description: 'Compute',
-          }),
-        ],
-        asOf: { seconds: BigInt(Date.UTC(2026, 11, 23) / 1000), nanos: 0 },
+      pricing: makePricing(CatalogPricingStatus.CURRENT, {
+        components: [makeComponent('0.0011805555555555556')],
       }),
     });
 
@@ -53,6 +38,6 @@ describe('VMCatalogItemDetailPage', () => {
     expect(screen.getByRole('heading', { name: 'Access & Initial run' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Storage' })).toBeInTheDocument();
     expect(screen.getByText('$4.25/hr · $3,103/mo per instance')).toBeInTheDocument();
-    expect(screen.queryByText('vm-rate-component-id')).not.toBeInTheDocument();
+    expect(screen.queryByText('private-rate-component-id')).not.toBeInTheDocument();
   });
 });

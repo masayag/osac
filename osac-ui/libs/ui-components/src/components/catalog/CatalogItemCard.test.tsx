@@ -4,14 +4,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   BareMetalInstanceCatalogItemSchema,
-  CatalogItemPricingSchema,
-  CatalogPriceComponentSchema,
   CatalogPricingStatus,
   ClusterCatalogItemSchema,
   ComputeInstanceCatalogItemSchema,
 } from '@osac/types';
 
 import CatalogItemCard from './CatalogItemCard';
+import { makeComponent, makePricing } from '../../test-utils/catalogItemPricingFixture';
 import { renderWithProviders } from '../../test-utils/TestProviders';
 
 const resourceLookups = {
@@ -28,19 +27,8 @@ describe('CatalogItemCard pricing', () => {
       metadata: { name: 'vm-item', tenant: 'tenant-a' },
       title: 'VM item',
       published: true,
-      pricing: create(CatalogItemPricingSchema, {
-        status: CatalogPricingStatus.CURRENT,
-        currencyCode: 'USD',
-        components: [
-          create(CatalogPriceComponentSchema, {
-            id: 'private-rate-component-id',
-            attribute: 'compute',
-            amount: '0.0011805555555555556',
-            unit: 'second',
-            description: 'Compute',
-          }),
-        ],
-        asOf: { seconds: BigInt(Date.UTC(2026, 11, 23) / 1000), nanos: 0 },
+      pricing: makePricing(CatalogPricingStatus.CURRENT, {
+        components: [makeComponent('0.0011805555555555556')],
       }),
     });
 
@@ -83,18 +71,8 @@ describe('CatalogItemCard pricing', () => {
       metadata: { name: 'cluster-item', tenant: 'tenant-a' },
       title: 'Cluster item',
       published: true,
-      pricing: create(CatalogItemPricingSchema, {
-        status: CatalogPricingStatus.CURRENT,
-        currencyCode: 'USD',
-        components: [
-          create(CatalogPriceComponentSchema, {
-            id: 'private-cluster-rate-component-id',
-            attribute: 'nodes',
-            amount: '0.001',
-            unit: 'second',
-            description: 'Cluster nodes',
-          }),
-        ],
+      pricing: makePricing(CatalogPricingStatus.CURRENT, {
+        components: [makeComponent('0.001')],
       }),
     });
 
@@ -107,6 +85,6 @@ describe('CatalogItemCard pricing', () => {
     );
 
     expect(screen.getByText('$3.60/hr · $2,628/mo per instance')).toBeInTheDocument();
-    expect(screen.queryByText('private-cluster-rate-component-id')).not.toBeInTheDocument();
+    expect(screen.queryByText('private-rate-component-id')).not.toBeInTheDocument();
   });
 });

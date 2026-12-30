@@ -1,71 +1,26 @@
 import type { ReactNode } from 'react';
-import { create } from '@bufbuild/protobuf';
 import { DescriptionList } from '@patternfly/react-core';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import {
-  type CatalogItemPricing,
-  CatalogItemPricingSchema,
-  CatalogPriceComponentSchema,
-  CatalogPricingStatus,
-} from '@osac/types';
+import { CatalogPricingStatus } from '@osac/types';
 
 import CatalogItemPrice from './CatalogItemPrice';
+import { makeComponent, makePricing } from '../../test-utils/catalogItemPricingFixture';
 import { renderWithProviders } from '../../test-utils/TestProviders';
 
 const DescriptionListHarness = ({ children }: { children: ReactNode }) => (
   <DescriptionList isCompact>{children}</DescriptionList>
 );
 
-const makePricing = (
-  status: CatalogPricingStatus,
-  overrides: Partial<
-    Pick<CatalogItemPricing, 'components' | 'currencyCode' | 'priceMayVary' | 'asOf'>
-  > = {},
-) =>
-  create(CatalogItemPricingSchema, {
-    status,
-    currencyCode: 'USD',
-    components: [
-      create(CatalogPriceComponentSchema, {
-        id: 'private-rate-component-id',
-        attribute: 'compute',
-        amount: '0.0011805555555555556',
-        unit: 'second',
-        description: 'Compute',
-      }),
-    ],
-    priceMayVary: false,
-    asOf: { seconds: BigInt(Date.UTC(2026, 11, 23) / 1000), nanos: 0 },
-    ...overrides,
-  });
-
-const makeComponent = (amount: string, unit = 'second') =>
-  create(CatalogPriceComponentSchema, {
-    id: 'private-rate-component-id',
-    attribute: 'compute',
-    amount,
-    unit,
-    description: 'Compute',
-  });
-
 describe('CatalogItemPrice', () => {
   it('renders one summed current rate with derived hourly and monthly amounts', () => {
     const pricing = makePricing(CatalogPricingStatus.CURRENT, {
       components: [
-        create(CatalogPriceComponentSchema, {
-          id: 'private-rate-component-id',
-          attribute: 'compute',
-          amount: '0.0011805555555555556',
-          unit: 'second',
-          description: 'Compute',
-        }),
-        create(CatalogPriceComponentSchema, {
+        makeComponent('0.0011805555555555556'),
+        makeComponent('0.0002777777777777778', 'second', {
           id: 'private-disk-component-id',
           attribute: 'disk',
-          amount: '0.0002777777777777778',
-          unit: 'second',
           description: 'Storage',
         }),
       ],
@@ -140,13 +95,7 @@ describe('CatalogItemPrice', () => {
   it('renders a zero-priced component rather than treating it as absent', () => {
     const pricing = makePricing(CatalogPricingStatus.CURRENT, {
       components: [
-        create(CatalogPriceComponentSchema, {
-          id: 'zero-rate-component-id',
-          attribute: 'compute',
-          amount: '0',
-          unit: 'second',
-          description: 'Free tier',
-        }),
+        makeComponent('0', 'second', { id: 'zero-rate-component-id', description: 'Free tier' }),
       ],
     });
     renderWithProviders(

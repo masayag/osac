@@ -3,14 +3,10 @@ import { create } from '@bufbuild/protobuf';
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  CatalogItemPricingSchema,
-  CatalogPriceComponentSchema,
-  CatalogPricingStatus,
-  ClusterCatalogItemSchema,
-} from '@osac/types';
+import { CatalogPricingStatus, ClusterCatalogItemSchema } from '@osac/types';
 
 import ClusterCatalogItemDetailPage from './ClusterCatalogItemDetailPage';
+import { makeComponent, makePricing } from '../../../test-utils/catalogItemPricingFixture';
 import { renderWithProviders } from '../../../test-utils/TestProviders';
 
 describe('ClusterCatalogItemDetailPage', () => {
@@ -19,19 +15,8 @@ describe('ClusterCatalogItemDetailPage', () => {
       id: 'catalog-cluster',
       metadata: { name: 'catalog-cluster', tenant: 'test-tenant' },
       fields: {},
-      pricing: create(CatalogItemPricingSchema, {
-        status: CatalogPricingStatus.CURRENT,
-        currencyCode: 'USD',
-        components: [
-          create(CatalogPriceComponentSchema, {
-            id: 'cluster-rate-component-id',
-            attribute: 'nodes',
-            amount: '0.0011805555555555556',
-            unit: 'second',
-            description: 'Cluster nodes',
-          }),
-        ],
-        asOf: { seconds: BigInt(Date.UTC(2026, 11, 23) / 1000), nanos: 0 },
+      pricing: makePricing(CatalogPricingStatus.CURRENT, {
+        components: [makeComponent('0.0011805555555555556')],
       }),
     });
 
@@ -52,7 +37,7 @@ describe('ClusterCatalogItemDetailPage', () => {
     expect(screen.getByText('Configuration')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Storage' })).not.toBeInTheDocument();
     expect(screen.getByText('$4.25/hr · $3,103/mo per instance')).toBeInTheDocument();
-    expect(screen.queryByText('cluster-rate-component-id')).not.toBeInTheDocument();
+    expect(screen.queryByText('private-rate-component-id')).not.toBeInTheDocument();
   });
 
   it('shows stored operator names without fetching operator metadata', async () => {

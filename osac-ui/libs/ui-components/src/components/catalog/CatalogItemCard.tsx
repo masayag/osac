@@ -20,7 +20,12 @@ import ResourceNameField from '@osac/ui-components/components/Resource/ResourceN
 import { useSession } from '@osac/ui-components/hooks/use-session';
 
 import CatalogItemActionsMenu from './CatalogItemActionsMenuForItem';
-import { CatalogItem, catalogItemDetailsPath, getCatalogItemKind } from './catalogItemDisplay';
+import {
+  CatalogItem,
+  catalogItemDetailsPath,
+  catalogItemPricing,
+  getCatalogItemKind,
+} from './catalogItemDisplay';
 import { useTranslation } from '../../hooks/useTranslation';
 import { CatalogItemIcon } from '../../icons';
 
@@ -41,11 +46,7 @@ const CatalogItemCard = ({ item, selection, resourceLookups }: CatalogItemCardPr
   const { t } = useTranslation();
   const { role, tenantId } = useSession();
   const isWizardMode = Boolean(selection);
-  const pricing =
-    item.$typeName === 'osac.public.v1.ComputeInstanceCatalogItem' ||
-    item.$typeName === 'osac.public.v1.ClusterCatalogItem'
-      ? item.pricing
-      : undefined;
+  const pricing = catalogItemPricing(item);
   const cardId = `catalog-item-card-${item.id}`;
   const titleId = `${cardId}-title`;
 

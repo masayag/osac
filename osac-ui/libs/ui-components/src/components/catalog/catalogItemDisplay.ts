@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next';
 import {
   BareMetalInstanceCatalogItem,
   BareMetalInstanceCatalogItems,
+  type CatalogItemPricing,
   ClusterCatalogItem,
   ClusterCatalogItems,
   ComputeInstanceCatalogItem,
@@ -58,6 +59,12 @@ export type CatalogItem =
   | ClusterCatalogItem
   | BareMetalInstanceCatalogItem
   | ComputeInstanceCatalogItem;
+
+export const catalogItemPricing = (item: CatalogItem): CatalogItemPricing | undefined =>
+  item.$typeName === 'osac.public.v1.ComputeInstanceCatalogItem' ||
+  item.$typeName === 'osac.public.v1.ClusterCatalogItem'
+    ? item.pricing
+    : undefined;
 
 export const catalogItemTypeBadgeLabel = (kind: CatalogItem, t: TFunction): string => {
   switch (kind.$typeName) {
